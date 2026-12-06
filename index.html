@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>العياط في إيدك</title>
+<style>
+body{margin:0;padding:0 0 85px 0;font-family:Tahoma,Arial,sans-serif;background:#0b132b;color:#f8fafc}
+body.light{background:#f1f5f9;color:#0f172a}
+header{background:#0f294a;color:#fff;padding:14px;border-bottom:2px solid #d4af37;position:sticky;top:0;z-index:20}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.brand h1{margin:0;font-size:18px;color:#f5c518;cursor:pointer}
+.brand small{color:#cbd5e1;font-size:11px}
+.top-actions{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn{background:#1e3a5f;color:#fff;border:1px solid #d4af37;padding:7px 10px;border-radius:8px;font-size:12px;cursor:pointer}
+.tbtn.on{background:#f5c518;color:#0b132b;font-weight:bold}
+#qInput{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #475569;background:#172554;color:#fff;font-size:14px}
+.subbar{background:#1c2541;color:#cbd5e1;text-align:center;padding:8px;font-size:12px;border-bottom:1px solid #2d3b5e}
+body.light .subbar{background:#e2e8f0;color:#334155}
+.dev-link{color:#f5c518;font-weight:bold;text-decoration:none}
+body.light .dev-link{color:#0f294a;text-decoration:underline}
+.wrap{max-width:600px;margin:0 auto;padding:14px}
+.toast{display:none;background:#14532d;color:#dcfce7;border:1px solid #22c55e;padding:10px;border-radius:10px;margin-bottom:12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cat{background:#1c2541;border:1px solid #2d3b5e;border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer}
+body.light .cat{background:#fff;border-color:#cbd5e1}
+.cat span.i{display:block;font-size:28px;margin-bottom:6px}
+.cat span.t{display:block;font-size:14px;font-weight:bold;margin-bottom:3px}
+.cat span.c{display:block;font-size:11px;color:#94a3b8}
+body.light .cat span.c{color:#475569}
+.bar{background:#1c2541;border:1px solid #2d3b5e;border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+body.light .bar{background:#fff;border-color:#cbd5e1}
+.goldbtn{background:#f5c518;color:#0b132b;border:none;padding:8px 14px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer}
+.card{background:#1c2541;border:1px solid #2d3b5e;border-radius:12px;padding:14px;margin-bottom:12px}
+body.light .card{background:#fff;border-color:#cbd5e1}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.ctitle{font-size:16px;font-weight:bold}
+.tag{display:inline-block;margin-top:4px;font-size:11px;background:#0f294a;color:#f5c518;padding:3px 8px;border-radius:10px}
+.newcat-tag{display:inline-block;margin-top:4px;margin-right:4px;font-size:11px;background:#78350f;color:#fde68a;padding:3px 8px;border-radius:10px}
+.fav{background:none;border:none;font-size:20px;cursor:pointer}
+.cinfo{font-size:13px;line-height:1.7;color:#cbd5e1;margin-bottom:10px}
+body.light .cinfo{color:#334155}
+.act2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.act2 a{text-decoration:none;text-align:center;color:#fff;padding:9px 6px;border-radius:8px;font-size:12px;font-weight:bold}
+.bcall{background:#15803d}.bwa{background:#16a34a}
+.adm2{display:flex;gap:8px;margin-top:8px}
+.bok{flex:1;background:#16a34a;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:bold;cursor:pointer}
+.bno{flex:1;background:#dc2626;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:bold;cursor:pointer}
+.bdel{width:100%;margin-top:8px;background:#991b1b;color:#fff;border:1px solid #f87171;padding:8px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer}
+.panel{display:none;background:#1c2541;border:2px solid #f5c518;border-radius:12px;padding:14px;margin-bottom:14px}
+body.light .panel{background:#fff}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:12px;font-weight:bold;margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #475569;background:#0b132b;color:#fff;font-size:13px}
+body.light .fg input,body.light .fg select,body.light .fg textarea{background:#f8fafc;color:#0f172a}
+.fab{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#f5c518;color:#0b132b;border:none;padding:12px 22px;border-radius:25px;font-size:14px;font-weight:bold;cursor:pointer;z-index:30}
+.empty{text-align:center;padding:25px;color:#94a3b8}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+<div class="brand" onclick="goMain()">
+<h1>العياط في إيدك</h1>
+<small>دليل خدمات ومحلات مركز العياط</small>
+</div>
+<div class="top-actions">
+<button type="button" class="tbtn" id="admTab" onclick="openAdmin()">الطلبات (0)</button>
+<button type="button" class="tbtn" id="admModeBtn" onclick="toggleAdminSession()">أدمن</button>
+<button type="button" class="tbtn" onclick="openFavs()">المفضلة</button>
+<button type="button" class="tbtn" id="themeBtn" onclick="changeTheme()">نهاري</button>
+</div>
+</div>
+<input type="text" id="qInput" placeholder="ابحث باسم المحل أو العيادة أو العنوان أو القرية..." oninput="doSearch()">
+</header>
+
+<div class="subbar">إعداد وتطوير: <a class="dev-link" href="https://www.facebook.com/share/1FD1NzbHyG/" target="_blank" rel="noopener noreferrer">محمد عمرو سعد</a> • الدليل الشامل لمركز العياط</div>
+
+<div class="wrap">
+<div class="toast" id="toastBox"></div>
+
+<!-- دخول الأدمن -->
+<div class="panel" id="loginPanel">
+<h3 style="margin:0 0 8px 0;color:#f5c518;">دخول وضع الأدمن</h3>
+<div class="fg">
+<label>كلمة مرور الأدمن</label>
+<input type="password" id="admPass" autocomplete="off">
+</div>
+<button type="button" class="goldbtn" onclick="checkAdmin()">دخول</button>
+<button type="button" class="tbtn" onclick="closePanels()">إلغاء</button>
+</div>
+
+<!-- نموذج إرسال طلب إضافة مكان أو قسم جديد -->
+<div class="panel" id="addPanel">
+<h3 style="margin:0 0 10px 0;color:#f5c518;">إرسال طلب إضافة مكان / خدمة</h3>
+<div class="fg">
+<label>اسم المحل / العيادة / الخدمة *</label>
+<input type="text" id="mName" placeholder="مثال: عيادة د. أحمد - توكتوك أبو علي - سيارة إيجار">
+</div>
+<div class="fg">
+<label>القسم *</label>
+<select id="mCat" onchange="toggleCustomCatBox()"></select>
+</div>
+<div class="fg" id="customCatBox" style="display:none;">
+<label>اكتب اسم القسم الجديد المقترح *</label>
+<input type="text" id="mCustomCat" placeholder="مثال: كهرباء وميكانيكا - تشطيبات - نقاشة - خدمات منزلية">
+</div>
+<div class="fg">
+<label>العنوان بالتفصيل *</label>
+<textarea id="mAddr" rows="2" placeholder="اكتب القرية أو المنطقة والشارع والعلامات المميزة بالتفصيل..."></textarea>
+</div>
+<div class="fg">
+<label>رقم الهاتف *</label>
+<input type="tel" id="mPhone" placeholder="010xxxxxxxx">
+</div>
+<div class="fg">
+<label>مواعيد العمل أو تفاصيل إضافية</label>
+<textarea id="mNotes" rows="2" placeholder="مثال: متاح يومياً - توصيل داخل العياط والقرى"></textarea>
+</div>
+<button type="button" class="goldbtn" onclick="sendRequest()">إرسال الطلب للمراجعة</button>
+<button type="button" class="tbtn" onclick="closePanels()">إلغاء</button>
+</div>
+
+<!-- عرض الأقسام -->
+<div id="mainCats">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+<h2 style="margin:0;font-size:16px;">أقسام الدليل</h2>
+<span id="totApproved" style="font-size:12px;color:#94a3b8;"></span>
+</div>
+<div class="grid" id="catsGrid"></div>
+</div>
+
+<!-- عرض القائمة -->
+<div id="listBox" style="display:none;">
+<div class="bar">
+<strong id="listHead">القسم</strong>
+<button type="button" class="goldbtn" onclick="goMain()">رجوع للأقسام</button>
+</div>
+<div id="listBody"></div>
+</div>
+</div>
+
+<button type="button" class="fab" onclick="openAdd()">+ إرسال طلب إضافة مكان</button>
+
+<script>
+var DEFAULT_CATS = [
+  {name:"العيادات", icon:"🩺"},
+  {name:"الصيدليات", icon:"💊"},
+  {name:"المخابز", icon:"🥖"},
+  {name:"صالونات الحلاقة", icon:"✂️"},
+  {name:"الجزارة", icon:"🥩"},
+  {name:"المكتبات", icon:"📚"},
+  {name:"سناتر التعليم", icon:"🎓"},
+  {name:"المطاعم والكافيهات", icon:"🍔"},
+  {name:"توكتوك", icon:"🛺"},
+  {name:"ملاكي إيجار", icon:"🚗"}
+];
+
+var cats = DEFAULT_CATS.slice();
+
+var approved = [
+  {
+    id: 1,
+    name: "عيادة د. محمود عبد الرحمن",
+    cat: "العيادات",
+    address: "بندر العياط - شارع الجيش الرئيسي أمام محطة القطار مباشرة",
+    phone: "01000000001",
+    notes: "من 5 مساءً إلى 10 مساءً"
+  },
+  {
+    id: 2,
+    name: "مخبز البركة الآلي",
+    cat: "المخابز",
+    address: "برنشت - مركز العياط - الشارع الرئيسي بجوار المسجد الكبير",
+    phone: "01000000002",
+    notes: "عيش بلدي وسياحي وفينو"
+  },
+  {
+    id: 3,
+    name: "توكتوك أبو كريم - مشاوير العياط وبرنشت",
+    cat: "توكتوك",
+    address: "برنشت - مركز العياط - متواجد قرب الموقف الرئيسي",
+    phone: "01000000004",
+    notes: "توصيل سريع داخل القرية والعياط"
+  },
+  {
+    id: 4,
+    name: "ملاكي إيجار بسائق وبدون - النجم",
+    cat: "ملاكي إيجار",
+    address: "بندر العياط - شارع الجمهورية بجوار البنك",
+    phone: "01000000005",
+    notes: "إيجار يومي ومشاوير سفر"
+  }
+];
+
+var pending = [];
+var favs = [];
+var curCat = "";
+var viewMode = "home";
+var isAdm = false;
+var pendingAdminAction = null;
+var admCode = "112233";
+
+function notify(msg){
+  var t = document.getElementById("toastBox");
+  t.style.display = "block";
+  t.textContent = msg;
+  setTimeout(function(){ t.style.display = "none"; }, 3000);
+}
+
+function updateAdminBadge(){
+  var btn = document.getElementById("admModeBtn");
+  if(isAdm){
+    btn.classList.add("on");
+    btn.textContent = "أدمن نشط";
+  }else{
+    btn.classList.remove("on");
+    btn.textContent = "أدمن";
+  }
+}
+
+function rebuildCatSelect(){
+  var sel = document.getElementById("mCat");
+  var html = "";
+  for(var i = 0; i < cats.length; i++){
+    html += '<option value="' + cats[i].name + '">' + cats[i].name + '</option>';
+  }
+  html += '<option value="__NEW_CAT__">+ إضافة قسم جديد بموافقة الإدارة</option>';
+  sel.innerHTML = html;
+  if(curCat){
+    sel.value = curCat;
+  }
+  toggleCustomCatBox();
+}
+
+function toggleCustomCatBox(){
+  var sel = document.getElementById("mCat");
+  var box = document.getElementById("customCatBox");
+  if(sel.value === "__NEW_CAT__"){
+    box.style.display = "block";
+  }else{
+    box.style.display = "none";
+    document.getElementById("mCustomCat").value = "";
+  }
+}
+
+function renderCatsGrid(){
+  var grid = document.getElementById("catsGrid");
+  var html = "";
+  for(var i = 0; i < cats.length; i++){
+    var c = cats[i];
+    var count = 0;
+    for(var j = 0; j < approved.length; j++){
+      if(approved[j].cat === c.name) count++;
+    }
+    html += '<div class="cat" onclick="showCat(\'' + c.name.replace(/'/g, "\\'") + '\')">';
+    html += '<span class="i">' + (c.icon || "📌") + '</span>';
+    html += '<span class="t">' + c.name + '</span>';
+    html += '<span class="c">' + count + ' مكان</span>';
+    html += '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function refreshStats(){
+  document.getElementById("admTab").textContent = "الطلبات (" + pending.length + ")";
+  document.getElementById("totApproved").textContent = "المعتمد: " + approved.length;
+  updateAdminBadge();
+  renderCatsGrid();
+  rebuildCatSelect();
+}
+
+function closePanels(){
+  document.getElementById("loginPanel").style.display = "none";
+  document.getElementById("addPanel").style.display = "none";
+}
+
+function goMain(){
+  curCat = "";
+  viewMode = "home";
+  closePanels();
+  document.getElementById("qInput").value = "";
+  document.getElementById("listBox").style.display = "none";
+  document.getElementById("mainCats").style.display = "block";
+  refreshStats();
+}
+
+function showCat(catName){
+  curCat = catName;
+  viewMode = "cat";
+  closePanels();
+  var arr = [];
+  for(var i = 0; i < approved.length; i++){
+    if(approved[i].cat === catName) arr.push(approved[i]);
+  }
+  document.getElementById("mainCats").style.display = "none";
+  document.getElementById("listBox").style.display = "block";
+  document.getElementById("listHead").textContent = "قسم: " + catName;
+  renderList(arr, false);
+}
+
+function openFavs(){
+  viewMode = "favs";
+  closePanels();
+  var arr = [];
+  for(var i = 0; i < approved.length; i++){
+    if(favs.indexOf(approved[i].id) !== -1) arr.push(approved[i]);
+  }
+  document.getElementById("mainCats").style.display = "none";
+  document.getElementById("listBox").style.display = "block";
+  document.getElementById("listHead").textContent = "المفضلة";
+  renderList(arr, false);
+}
+
+function promptAdminLogin(actionType){
+  pendingAdminAction = actionType;
+  closePanels();
+  document.getElementById("admPass").value = "";
+  document.getElementById("loginPanel").style.display = "block";
+}
+
+function openAdmin(){
+  if(!isAdm){
+    promptAdminLogin("pending");
+    return;
+  }
+  showPending();
+}
+
+function toggleAdminSession(){
+  if(isAdm){
+    isAdm = false;
+    updateAdminBadge();
+    notify("تم إنهاء وضع الأدمن.");
+    if(viewMode === "pending") goMain();
+    else rerenderCurrentView();
+    return;
+  }
+  promptAdminLogin("session");
+}
+
+function checkAdmin(){
+  if(document.getElementById("admPass").value.trim() === admCode){
+    isAdm = true;
+    document.getElementById("loginPanel").style.display = "none";
+    updateAdminBadge();
+    notify("تم تفعيل وضع الأدمن.");
+    if(pendingAdminAction === "pending"){
+      showPending();
+    }else{
+      rerenderCurrentView();
+    }
+    pendingAdminAction = null;
+  }else{
+    notify("كلمة المرور غير صحيحة.");
+  }
+}
+
+function showPending(){
+  viewMode = "pending";
+  document.getElementById("mainCats").style.display = "none";
+  document.getElementById("listBox").style.display = "block";
+  document.getElementById("listHead").textContent = "طلبات الإضافة (" + pending.length + ")";
+  renderList(pending, true);
+}
+
+function rerenderCurrentView(){
+  if(viewMode === "cat" && curCat) showCat(curCat);
+  else if(viewMode === "favs") openFavs();
+  else if(viewMode === "search") doSearch();
+  else if(viewMode === "pending" && isAdm) showPending();
+}
+
+function renderList(arr, admMode){
+  var box = document.getElementById("listBody");
+  if(!arr || arr.length === 0){
+    box.innerHTML = '<div class="empty">لا توجد عناصر هنا حالياً.</div>';
+    return;
+  }
+  var h = "";
+  for(var i = 0; i < arr.length; i++){
+    var p = arr[i];
+    var isF = favs.indexOf(p.id) !== -1;
+    var ph = String(p.phone || "").replace(/\D/g, "");
+    var wa = ph.indexOf("2") === 0 ? ph : "2" + ph;
+
+    h += '<div class="card">';
+    h += '<div class="chead"><div>';
+    h += '<div class="ctitle">' + p.name + '</div>';
+    h += '<span class="tag">' + p.cat + '</span>';
+    if(p.isNewCat){
+      h += '<span class="newcat-tag">طلب قسم جديد</span>';
+    }
+    h += '</div>';
+    if(!admMode){
+      h += '<button type="button" class="fav" onclick="toggleF(' + p.id + ')">' + (isF ? "❤️" : "🤍") + '</button>';
+    }
+    h += '</div>';
+
+    h += '<div class="cinfo">';
+    h += '<div>العنوان بالتفصيل: ' + p.address + '</div>';
+    h += '<div>رقم الهاتف: ' + p.phone + '</div>';
+    if(p.notes) h += '<div>ملاحظات: ' + p.notes + '</div>';
+    h += '</div>';
+
+    if(admMode){
+      h += '<div class="adm2">';
+      h += '<button type="button" class="bok" onclick="approveOne(' + p.id + ')">موافقة ونشر</button>';
+      h += '<button type="button" class="bno" onclick="rejectOne(' + p.id + ')">رفض</button>';
+      h += '</div>';
+    }else{
+      h += '<div class="act2">';
+      h += '<a class="bcall" href="tel:' + ph + '">اتصال</a>';
+      h += '<a class="bwa" target="_blank" href="https://wa.me/' + wa + '">واتساب</a>';
+      h += '</div>';
+      if(isAdm){
+        h += '<button type="button" class="bdel" onclick="deleteApproved(' + p.id + ')">حذف المكان (أدمن)</button>';
+      }
+    }
+    h += '</div>';
+  }
+  box.innerHTML = h;
+}
+
+function deleteApproved(id){
+  if(!isAdm) return;
+  for(var i = 0; i < approved.length; i++){
+    if(approved[i].id === id){
+      var removedName = approved[i].name;
+      approved.splice(i, 1);
+      var fIdx = favs.indexOf(id);
+      if(fIdx !== -1) favs.splice(fIdx, 1);
+      refreshStats();
+      rerenderCurrentView();
+      notify("تم حذف: " + removedName);
+      return;
+    }
+  }
+}
+
+function ensureCategoryExists(catName){
+  for(var i = 0; i < cats.length; i++){
+    if(cats[i].name === catName) return;
+  }
+  cats.push({name: catName, icon: "📌"});
+}
+
+function approveOne(id){
+  for(var i = 0; i < pending.length; i++){
+    if(pending[i].id === id){
+      var item = pending[i];
+      pending.splice(i, 1);
+      ensureCategoryExists(item.cat);
+      item.isNewCat = false;
+      approved.unshift(item);
+      refreshStats();
+      showPending();
+      notify("تمت الموافقة ونشر: " + item.name + " في قسم " + item.cat);
+      return;
+    }
+  }
+}
+
+function rejectOne(id){
+  for(var i = 0; i < pending.length; i++){
+    if(pending[i].id === id){
+      pending.splice(i, 1);
+      refreshStats();
+      showPending();
+      notify("تم رفض الطلب.");
+      return;
+    }
+  }
+}
+
+function toggleF(id){
+  var idx = favs.indexOf(id);
+  if(idx === -1) favs.push(id);
+  else favs.splice(idx, 1);
+  rerenderCurrentView();
+}
+
+function doSearch(){
+  var q = document.getElementById("qInput").value.trim().toLowerCase();
+  if(!q){
+    if(curCat) showCat(curCat);
+    else goMain();
+    return;
+  }
+  viewMode = "search";
+  closePanels();
+  var res = [];
+  for(var i = 0; i < approved.length; i++){
+    var item = approved[i];
+    var hay = (item.name + " " + item.cat + " " + item.address + " " + (item.notes || "")).toLowerCase();
+    if(hay.indexOf(q) !== -1) res.push(item);
+  }
+  document.getElementById("mainCats").style.display = "none";
+  document.getElementById("listBox").style.display = "block";
+  document.getElementById("listHead").textContent = "بحث عن: " + q;
+  renderList(res, false);
+}
+
+function changeTheme(){
+  document.body.classList.toggle("light");
+  document.getElementById("themeBtn").textContent = document.body.classList.contains("light") ? "ليلي" : "نهاري";
+}
+
+function openAdd(){
+  closePanels();
+  rebuildCatSelect();
+  document.getElementById("addPanel").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function sendRequest(){
+  var nm = document.getElementById("mName").value.trim();
+  var selCat = document.getElementById("mCat").value;
+  var customCat = document.getElementById("mCustomCat").value.trim();
+  var ad = document.getElementById("mAddr").value.trim();
+  var ph = document.getElementById("mPhone").value.trim();
+  var isNewCat = false;
+  var finalCat = selCat;
+
+  if(selCat === "__NEW_CAT__"){
+    if(!customCat){
+      notify("اكتب اسم القسم الجديد المقترح.");
+      return;
+    }
+    finalCat = customCat;
+    isNewCat = true;
+  }
+
+  if(!nm || !ad || !ph){
+    notify("أكمل الاسم والعنوان بالتفصيل ورقم الهاتف.");
+    return;
+  }
+
+  pending.unshift({
+    id: Date.now(),
+    name: nm,
+    cat: finalCat,
+    isNewCat: isNewCat,
+    address: ad,
+    phone: ph,
+    notes: document.getElementById("mNotes").value.trim()
+  });
+
+  document.getElementById("mName").value = "";
+  document.getElementById("mCustomCat").value = "";
+  document.getElementById("mAddr").value = "";
+  document.getElementById("mPhone").value = "";
+  document.getElementById("mNotes").value = "";
+
+  closePanels();
+  refreshStats();
+  notify("تم إرسال طلبك بنجاح وسيظهر بعد موافقة الإدارة.");
+}
+
+refreshStats();
+</script>
+</body>
+</html>
